@@ -23,8 +23,7 @@
 
     {%- assign cheapest_variant = product.variants | sort: 'price' | first -%}
 
-    {%- if settings.show_discount and product.available and product.price < product.compare_at_price and
-        cheapest_variant.compare_at_price !=blank -%} {%- if settings.discount_mode=='percentage' -%} {%- assign
+    {%- if settings.show_discount and product.available and product.price < product.compare_at_price -%}{{ 'Liquid error (snippets/product-card line 26): Unknown operator !=blank' }}{%- elsif settings.show_discount and product.available and product.price < product.compare_at_price -%} {%- if settings.discount_mode.percentage -%} {%- assign
         savings=product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price |
         round | append: '%' -%} {%- else -%} {%- capture savings -%}{{ product.compare_at_price | minus: product.price |
         money }}{%- endcapture -%} {%- endif -%} <span class="label label--highlight">
@@ -352,8 +351,7 @@
                     <div
                         class="color-swatch {% if color_white_label == color_value_downcase %}color-swatch--white{% endif %}">
                         <input class="color-swatch__radio visually-hidden" type="radio" name="{{ color_name }}"
-                            id="{{ color_id }}" value="{{ value | escape }}" {% if product_option.selected_value==value
-                            %}checked="checked" {% endif %} data-variant-id="{{ variant_for_value.id }}" {% if
+                            id="{{ color_id }}" value="{{ value | escape }}" {% if product_option.selected_value.value %}checked="checked" {% endif %} data-variant-id="{{ variant_for_value.id }}" {% if
                             variant_for_value.featured_media
                             %}data-variant-featured-media="{{ variant_for_value.featured_media.id }}" {% endif %}>
                         <label class="color-swatch__item" for="{{ color_id }}"
@@ -408,4 +406,26 @@
             </div>
             {%- endif -%}
         </div>
-</product-item>
+</product-item>{%- comment -%}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: |-
+    {%- if settings.show_discount and product.available and product.price < product.compare_at_price and
+            cheapest_variant.compare_at_price !=blank -%}
+  to: "{%- if settings.show_discount and product.available and product.price < product.compare_at_price
+    -%}{{ 'Liquid error (snippets/product-card line 26): Unknown operator !=blank'
+    }}{%- elsif settings.show_discount and product.available and product.price < product.compare_at_price
+    -%}"
+  position: 1077..1358
+- from: "{%- if settings.discount_mode=='percentage' -%}"
+  to: "{%- if settings.discount_mode.percentage -%}"
+  position: 1359..1403
+- from: |-
+    {% if product_option.selected_value==value
+                                %}
+  to: "{% if product_option.selected_value.value %}"
+  position: 20940..20984
+{%- endcomment -%}
